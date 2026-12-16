@@ -101,7 +101,8 @@ func namesAppByOutermostBundle(path: String, expected: String) {
 @Test func findsOnlyAppsAboveTheLimit() {
     let over = AppUsage(name: "Over", bytes: 26)
     let atLimit = AppUsage(name: "At limit", bytes: 25)
-    let snapshot = MemorySnapshot(apps: [over, atLimit], totalBytes: 100, checkedAt: .now)
+    let system = SystemMemory(totalBytes: 100, swapUsedBytes: 0, pressure: .normal)
+    let snapshot = MemorySnapshot(apps: [over, atLimit], system: system, checkedAt: .now)
     #expect(snapshot.apps(overPercent: 25) == [over])
 }
 

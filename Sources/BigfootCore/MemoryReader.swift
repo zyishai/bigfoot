@@ -16,11 +16,7 @@ public enum MemoryReader {
             responsiblePid: try responsiblePidLookup(),
             arguments: ProcessArguments.read
         )
-        return MemorySnapshot(
-            apps: table.usageByApp(),
-            totalBytes: ProcessInfo.processInfo.physicalMemory,
-            checkedAt: .now
-        )
+        return MemorySnapshot(apps: table.usageByApp(), system: .current(), checkedAt: .now)
     }
 
     /// `top` can read system processes but rounds large sizes, so exact figures are used where macOS allows it.

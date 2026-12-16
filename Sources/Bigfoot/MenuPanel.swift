@@ -26,9 +26,10 @@ struct MenuPanel: View {
             if !monitor.canNotify {
                 NotificationsOffNotice()
             }
+            LoginToggle()
             Divider()
             HStack {
-                LoginToggle()
+                SnapshotButton(monitor: monitor)
                 Spacer()
                 Button("Quit") { NSApplication.shared.terminate(nil) }
             }

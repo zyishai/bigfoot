@@ -38,8 +38,11 @@ final class MemoryMonitor {
     }
 
     private let notifier: Notifier
+    private let snapshotStore = SnapshotStore()
+    private var lastRecord: MemorySnapshot?
     private var alertGate = AlertGate()
     private var checks: Task<Void, Never>?
+    private var lowMemoryWarnings: (any DispatchSourceMemoryPressure)?
     private var napPrevention: (any NSObjectProtocol)?
 
     init(notifier: Notifier) {
@@ -66,11 +69,26 @@ final class MemoryMonitor {
         Task { await notifier.requestPermission() }
         checks = Task {
             while !Task.isCancelled {
-                await refresh()
-                await notifyAboutAppsOverLimit()
+                await check()
                 try? await Task.sleep(for: Self.checkInterval)
             }
         }
+        checkWhenMemoryRunsLow()
+    }
+
+    private func checkWhenMemoryRunsLow() {
+        let warnings = DispatchSource.makeMemoryPressureSource(eventMask: [.warning, .critical], queue: .main)
+        warnings.setEventHandler { [weak self] in
+            Task { @MainActor in await self?.check() }
+        }
+        warnings.activate()
+        lowMemoryWarnings = warnings
+    }
+
+    private func check() async {
+        await refresh()
+        await notifyAboutAppsOverLimit()
+        await recordIfNeeded()
     }
 
     func refresh() async {
@@ -87,6 +105,32 @@ final class MemoryMonitor {
         guard canNotify, !lastCheckFailed, let snapshot else { return }
         for app in alertGate.appsToAlert(among: appsOverLimit) {
             await notifier.notify(about: app, share: snapshot.share(of: app), limitPercent: limitPercent)
+        }
+    }
+
+    /// Returns the saved file, or nil if it couldn't be saved.
+    func saveSnapshot() async -> URL? {
+        await refresh()
+        return lastCheckFailed ? nil : await save(.manual)
+    }
+
+    private func recordIfNeeded() async {
+        guard !lastCheckFailed,
+              let snapshot, snapshot.needsRecord(limitPercent: limitPercent, after: lastRecord)
+        else { return }
+        lastRecord = snapshot
+        _ = await save(.automatic)
+    }
+
+    private func save(_ kind: SnapshotStore.Kind) async -> URL? {
+        guard let snapshot else { return nil }
+        let store = snapshotStore
+        let limit = limitPercent
+        do {
+            return try await Task.detached { try store.save(snapshot, limitPercent: limit, kind: kind) }.value
+        } catch {
+            NSLog("Could not save a snapshot: \(error.localizedDescription)")
+            return nil
         }
     }
 }
