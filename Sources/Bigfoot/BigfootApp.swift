@@ -14,7 +14,7 @@ struct BigfootApp: App {
         MenuBarExtra {
             MenuPanel(monitor: monitor)
         } label: {
-            Image(systemName: monitor.status.symbolName)
+            Image(nsImage: StatusIcon.image(for: monitor.status))
                 .accessibilityLabel(monitor.status.accessibilityLabel)
         }
         .menuBarExtraStyle(.window)

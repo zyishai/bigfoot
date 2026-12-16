@@ -8,14 +8,6 @@ final class MemoryMonitor {
     enum Status {
         case normal, overLimit, failed
 
-        var symbolName: String {
-            switch self {
-            case .normal: "memorychip"
-            case .overLimit: "exclamationmark.triangle.fill"
-            case .failed: "questionmark.circle"
-            }
-        }
-
         var accessibilityLabel: String {
             switch self {
             case .normal: "Bigfoot"
