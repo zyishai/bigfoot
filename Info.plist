@@ -20,5 +20,7 @@
     <string>14.0</string>
     <key>LSUIElement</key>
     <true/>
+    <key>NSAppleEventsUsageDescription</key>
+    <string>Bigfoot shows how much memory each site uses. It keeps only the site's name, never the full address.</string>
 </dict>
 </plist>

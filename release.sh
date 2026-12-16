@@ -21,7 +21,7 @@ compress() {
 }
 
 ./build.sh --arch arm64 --arch x86_64
-codesign --force --options runtime --timestamp --sign "$identity" "$app"
+codesign --force --options runtime --entitlements Bigfoot.entitlements --timestamp --sign "$identity" "$app"
 
 compress
 xcrun notarytool submit "$zip" --keychain-profile bigfoot --wait

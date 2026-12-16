@@ -13,6 +13,7 @@ struct ProcessTable {
     /// Returns the pid of the app macOS holds responsible for a process, or a value below 1 if unknown.
     let responsiblePid: (pid_t) -> pid_t
     var arguments: (pid_t) -> [String] = { _ in [] }
+    var sites: [pid_t: String] = [:]
 
     func usageByApp() -> [AppUsage] {
         var processesByApp: [String: [ProcessUsage]] = [:]
@@ -28,6 +29,7 @@ struct ProcessTable {
                 startedAt: process.startedAt,
                 path: process.path,
                 part: part,
+                site: part == ProcessPart.webPages ? sites[pid] : nil,
                 bytes: process.bytes
             ))
         }

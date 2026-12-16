@@ -3,7 +3,7 @@ import Foundation
 /// Describes what a process does for its app, in words rather than program names.
 enum ProcessPart {
     static let appItself = "App itself"
-    private static let webPages = "Web pages"
+    static let webPages = "Web pages"
     private static let graphics = "Graphics"
     private static let network = "Network"
 

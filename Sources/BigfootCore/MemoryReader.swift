@@ -10,11 +10,14 @@ public enum MemoryReader {
     private typealias ResponsiblePidFunction = @convention(c) (pid_t) -> pid_t
 
     /// Measures every running app. Sizes include compressed memory.
-    public static func snapshot() throws -> MemorySnapshot {
+    ///
+    /// Safari's site names are included only if the person has allowed Bigfoot to read them.
+    public static func snapshot(includingSites: Bool = false) throws -> MemorySnapshot {
         let table = ProcessTable(
             processes: try readProcesses(),
             responsiblePid: try responsiblePidLookup(),
-            arguments: ProcessArguments.read
+            arguments: ProcessArguments.read,
+            sites: includingSites ? SafariTabs.sitesByProcess() : [:]
         )
         return MemorySnapshot(apps: table.usageByApp(), system: .current(), checkedAt: .now)
     }

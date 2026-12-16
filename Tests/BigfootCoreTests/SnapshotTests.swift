@@ -9,11 +9,13 @@ private let evening = Date(timeIntervalSince1970: 1_797_444_322)
 private func snapshot(
     path: String = "/Applications/Chat.app/Contents/MacOS/Chat",
     app: String = "Chat",
+    site: String? = nil,
     pressure: MemoryPressure = .normal,
     checkedAt: Date = evening
 ) -> MemorySnapshot {
     let process = ProcessUsage(
-        pid: 42, parent: 1, startedAt: evening - 3600, path: path, part: "App itself", bytes: 300 * megabyte
+        pid: 42, parent: 1, startedAt: evening - 3600, path: path, part: "App itself", site: site,
+        bytes: 300 * megabyte
     )
     return MemorySnapshot(
         apps: [AppUsage(name: app, bytes: 300 * megabyte, processes: [process])],
@@ -29,11 +31,15 @@ private func rows(_ snapshot: MemorySnapshot, home: String = "/Users/me") -> [St
 
 @Test func writesEverythingNeededToTraceAProcess() {
     #expect(rows(snapshot(pressure: .critical)) == [
-        "Checked at,App,App memory (MB),App share (%),Process,Part,Memory (MB),PID,Parent PID,Started,Location,"
+        "Checked at,App,App memory (MB),App share (%),Process,Part,Site,Memory (MB),PID,Parent PID,Started,Location,"
             + "Mac memory (MB),Swap used (MB),Memory pressure,Limit (%)",
-        "2026-12-16 20:05:22 +0200,Chat,300.0,30.0,Chat,App itself,300.0,42,1,2026-12-16 19:05:22 +0200,"
+        "2026-12-16 20:05:22 +0200,Chat,300.0,30.0,Chat,App itself,,300.0,42,1,2026-12-16 19:05:22 +0200,"
             + "/Applications/Chat.app/Contents/MacOS/Chat,1000.0,50.0,Critical,25",
     ])
+}
+
+@Test func recordsTheSiteOfAWebPage() {
+    #expect(rows(snapshot(site: "video.example"))[1].contains(",App itself,video.example,300.0,"))
 }
 
 @Test func quotesNamesThatWouldBreakTheTable() {

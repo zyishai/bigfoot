@@ -9,19 +9,30 @@ public struct ProcessUsage: Equatable, Sendable {
     public let path: String
     /// What the process does for its app, such as "Web pages".
     public let part: String
+    /// The site a web page process is showing, if known.
+    public let site: String?
     public let bytes: UInt64
 
-    public init(pid: pid_t, parent: pid_t, startedAt: Date?, path: String, part: String, bytes: UInt64) {
+    public init(
+        pid: pid_t,
+        parent: pid_t,
+        startedAt: Date?,
+        path: String,
+        part: String,
+        site: String? = nil,
+        bytes: UInt64
+    ) {
         self.pid = pid
         self.parent = parent
         self.startedAt = startedAt
         self.path = path
         self.part = part
+        self.site = site
         self.bytes = bytes
     }
 }
 
-/// All processes that do the same job for an app.
+/// All processes that do the same job for an app, or show the same site.
 public struct AppPart: Identifiable, Equatable, Sendable {
     public let name: String
     public let processCount: Int
@@ -47,7 +58,7 @@ public struct AppUsage: Identifiable, Equatable, Sendable {
 
     /// Largest first.
     public var parts: [AppPart] {
-        Dictionary(grouping: processes, by: \.part)
+        Dictionary(grouping: processes) { $0.site ?? $0.part }
             .map { name, processes in
                 let sizes = processes.map(\.bytes)
                 return AppPart(

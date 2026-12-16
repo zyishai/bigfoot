@@ -8,8 +8,8 @@ struct SnapshotTable {
     var homeFolder = NSHomeDirectory()
 
     private static let headings = [
-        "Checked at", "App", "App memory (MB)", "App share (%)", "Process", "Part", "Memory (MB)", "PID", "Parent PID",
-        "Started", "Location", "Mac memory (MB)", "Swap used (MB)", "Memory pressure", "Limit (%)",
+        "Checked at", "App", "App memory (MB)", "App share (%)", "Process", "Part", "Site", "Memory (MB)", "PID",
+        "Parent PID", "Started", "Location", "Mac memory (MB)", "Swap used (MB)", "Memory pressure", "Limit (%)",
     ]
 
     var csv: String {
@@ -29,6 +29,7 @@ struct SnapshotTable {
                 appColumns + [
                     URL(filePath: process.path).lastPathComponent,
                     process.part,
+                    process.site ?? "",
                     Self.megabytes(process.bytes),
                     "\(process.pid)",
                     "\(process.parent)",

@@ -20,13 +20,18 @@ final class MemoryMonitor {
     static let limitRange = 5.0...90.0
     private static let defaultLimit = 25.0
     private static let limitKey = "limitPercent"
+    private static let showsSitesKey = "showsSiteNames"
     private static let checkInterval = Duration.seconds(600)
 
     private(set) var snapshot: MemorySnapshot?
     private(set) var lastCheckFailed = false
     private(set) var canNotify = true
+    private(set) var siteAccess = SafariTabs.Access.notRunning
     var limitPercent: Double {
         didSet { UserDefaults.standard.set(limitPercent, forKey: Self.limitKey) }
+    }
+    var showsSites = UserDefaults.standard.bool(forKey: showsSitesKey) {
+        didSet { UserDefaults.standard.set(showsSites, forKey: Self.showsSitesKey) }
     }
 
     private let notifier: Notifier
@@ -85,12 +90,19 @@ final class MemoryMonitor {
 
     func refresh() async {
         canNotify = await notifier.isAllowed()
+        let showsSites = showsSites
+        if showsSites { siteAccess = await Task.detached { SafariTabs.access() }.value }
         do {
-            snapshot = try await Task.detached { try MemoryReader.snapshot() }.value
+            snapshot = try await Task.detached { try MemoryReader.snapshot(includingSites: showsSites) }.value
             lastCheckFailed = false
         } catch {
             lastCheckFailed = true
         }
+    }
+
+    func askForSiteAccess() async {
+        siteAccess = await Task.detached { SafariTabs.access(askIfNeeded: true) }.value
+        await refresh()
     }
 
     private func notifyAboutAppsOverLimit() async {

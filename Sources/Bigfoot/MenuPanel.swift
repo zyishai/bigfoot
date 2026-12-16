@@ -24,8 +24,14 @@ struct MenuPanel: View {
             LimitControl(limitPercent: $monitor.limitPercent)
             VisibleAppsPicker(count: $visibleAppCount)
             if !monitor.canNotify {
-                NotificationsOffNotice()
+                SettingNotice(
+                    message: "Notifications are off",
+                    symbolName: "bell.slash",
+                    buttonTitle: "Turn On…",
+                    action: SystemSettings.openNotifications
+                )
             }
+            SiteNamesSetting(monitor: monitor)
             LoginToggle()
             Divider()
             HStack {
@@ -114,16 +120,5 @@ private struct VisibleAppsPicker: View {
             .fixedSize()
             Text("apps")
         }
-    }
-}
-
-private struct NotificationsOffNotice: View {
-    var body: some View {
-        HStack {
-            Label("Notifications are off", systemImage: "bell.slash")
-            Spacer()
-            Button("Turn On…", action: Notifier.openSettings)
-        }
-        .font(.callout)
     }
 }
