@@ -36,6 +36,7 @@ struct MenuPanel: View {
         }
         .padding(14)
         .frame(width: 350)
+        .background(Color(nsColor: .windowBackgroundColor))
         .onPanelOpen { Task { await monitor.refresh() } }
     }
 
