@@ -18,7 +18,17 @@ Memory is checked every 10 minutes, and each time you open the panel.
 
 ## Install
 
-You need macOS 14 or later and Xcode 16 or later.
+1. [Download Bigfoot](https://github.com/zyishai/bigfoot/releases/latest/download/Bigfoot.zip) and open the zip file.
+2. Drag **Bigfoot** to your Applications folder and open it.
+3. Allow notifications when your Mac asks.
+
+Turn on **Open at login** in the panel if you want it to start with your Mac.
+
+To remove it, turn off **Open at login**, click **Quit**, and move the app to the Trash.
+
+### Build it yourself
+
+You need Xcode 16 or later.
 
 ```bash
 git clone https://github.com/zyishai/bigfoot.git
@@ -26,10 +36,6 @@ cd bigfoot
 ./build.sh
 open build
 ```
-
-Drag **Bigfoot** to your Applications folder and open it. Allow notifications when your Mac asks, and turn on **Open at login** in the panel if you want it to start with your Mac.
-
-To remove it, turn off **Open at login**, click **Quit**, and move the app to the Trash.
 
 ## How it works
 
@@ -41,7 +47,7 @@ Run the tests with `swift test`.
 
 ## Compatibility
 
-- **Mac and macOS versions.** Bigfoot is built for macOS 14 and later, and tested on macOS 26 with Apple silicon.
+- **Mac and macOS versions.** Bigfoot is built for macOS 14 and later, on Apple silicon and Intel Macs. It's tested on macOS 26 with Apple silicon.
 - **Future macOS updates.** Matching browser tabs to their browser uses a macOS function that Apple doesn't document. If an update removes it, the menu bar icon turns into a question mark until Bigfoot is updated.
 
 Found a problem or have a suggestion? Please [open an issue](https://github.com/zyishai/bigfoot/issues).
