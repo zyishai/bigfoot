@@ -1,17 +1,5 @@
 import Foundation
 
-public struct AppUsage: Identifiable, Equatable, Sendable {
-    public let name: String
-    public let bytes: UInt64
-
-    public var id: String { name }
-
-    public init(name: String, bytes: UInt64) {
-        self.name = name
-        self.bytes = bytes
-    }
-}
-
 public struct MemorySnapshot: Equatable, Sendable {
     /// Largest first.
     public let apps: [AppUsage]

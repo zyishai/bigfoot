@@ -22,7 +22,7 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
     func notify(about app: AppUsage, share: Double, limitPercent: Double) async {
         let content = UNMutableNotificationContent()
         content.title = "\(app.name) is using a lot of memory"
-        content.body = "\(app.bytes.gigabytes), \(share.wholePercent) of your memory. "
+        content.body = "\(app.bytes.memorySize), \(share.wholePercent) of your memory. "
             + "Your limit is \((limitPercent / 100).wholePercent)."
         // Using the app's name as the identifier replaces its previous notification.
         try? await center.add(UNNotificationRequest(identifier: app.name, content: content, trigger: nil))

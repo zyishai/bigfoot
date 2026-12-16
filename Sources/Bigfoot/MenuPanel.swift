@@ -34,7 +34,7 @@ struct MenuPanel: View {
             }
         }
         .padding(14)
-        .frame(width: 320)
+        .frame(width: 350)
         .onPanelOpen { Task { await monitor.refresh() } }
     }
 
@@ -59,55 +59,6 @@ private struct LastChecked: View {
         }
         .font(.caption)
         .foregroundStyle(.secondary)
-    }
-}
-
-private struct UsageList: View {
-    let apps: [AppUsage]
-    let snapshot: MemorySnapshot
-    let limitPercent: Double
-
-    var body: some View {
-        Grid(alignment: .trailing, horizontalSpacing: 10, verticalSpacing: 8) {
-            ForEach(apps) { app in
-                let share = snapshot.share(of: app)
-                let isOverLimit = share * 100 > limitPercent
-                GridRow {
-                    HStack(spacing: 4) {
-                        Text(app.name).lineLimit(1).help(app.name)
-                        if isOverLimit {
-                            Image(systemName: "exclamationmark.triangle.fill")
-                                .foregroundStyle(.orange)
-                                .accessibilityLabel("Over your limit")
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    Text(app.bytes.gigabytes).foregroundStyle(.secondary)
-                    ShareBar(share: share, color: isOverLimit ? .orange : .accentColor)
-                    Text(share.wholePercent)
-                }
-                .accessibilityElement(children: .combine)
-            }
-        }
-        .monospacedDigit()
-    }
-}
-
-private struct ShareBar: View {
-    private static let width = 70.0
-
-    let share: Double
-    let color: Color
-
-    var body: some View {
-        Capsule()
-            .fill(.quaternary)
-            .overlay(alignment: .leading) {
-                Rectangle().fill(color).frame(width: Self.width * min(share, 1))
-            }
-            .clipShape(Capsule())
-            .frame(width: Self.width, height: 6)
-            .accessibilityHidden(true)
     }
 }
 
@@ -142,7 +93,7 @@ private struct LimitControl: View {
     }
 
     private var limitSize: String {
-        UInt64(Double(ProcessInfo.processInfo.physicalMemory) * limitPercent / 100).gigabytes
+        UInt64(Double(ProcessInfo.processInfo.physicalMemory) * limitPercent / 100).memorySize
     }
 }
 

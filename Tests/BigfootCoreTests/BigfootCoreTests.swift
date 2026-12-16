@@ -12,6 +12,10 @@ private func table(
     ProcessTable(processes: processes) { responsible[$0] ?? -1 }
 }
 
+private func sizes(_ apps: [AppUsage]) -> [String: UInt64] {
+    Dictionary(uniqueKeysWithValues: apps.map { ($0.name, $0.bytes) })
+}
+
 @Test func parsesTopRowsAndSkipsHeader() {
     let output = """
     Processes: 665 total, 3 running
@@ -41,7 +45,7 @@ private func table(
         ],
         responsible: [10: 10, 11: 10, 12: 10]
     ).usageByApp()
-    #expect(usage == [AppUsage(name: "Safari", bytes: 450)])
+    #expect(sizes(usage) == ["Safari": 450])
 }
 
 @Test func countsDescendantsThatDisownTheirApp() {
@@ -53,7 +57,18 @@ private func table(
         ],
         responsible: [20: 20, 21: 21, 22: 21]
     ).usageByApp()
-    #expect(usage == [AppUsage(name: "Editor", bytes: 7)])
+    #expect(sizes(usage) == ["Editor": 7])
+}
+
+@Test func separatesTheAppFromItsHelpers() {
+    let usage = table(
+        [
+            10: RunningProcess(parent: 1, path: safariPath, bytes: 100),
+            11: RunningProcess(parent: 1, path: "/WebKit.framework/com.apple.WebKit.WebContent", bytes: 300),
+        ],
+        responsible: [10: 10, 11: 10]
+    ).usageByApp()
+    #expect(usage[0].processes.map(\.part) == ["Web pages", "App itself"])
 }
 
 @Test func keepsProcessWhoseAppHasQuit() {
@@ -61,7 +76,7 @@ private func table(
         [30: RunningProcess(parent: 1, path: "/usr/libexec/helper", bytes: 5)],
         responsible: [30: 999]
     ).usageByApp()
-    #expect(usage == [AppUsage(name: "helper", bytes: 5)])
+    #expect(sizes(usage) == ["helper": 5])
 }
 
 @Test(.timeLimit(.minutes(1))) func stopsWhenOwnershipLoops() {
@@ -94,4 +109,7 @@ func namesAppByOutermostBundle(path: String, expected: String) {
     let snapshot = try MemoryReader.snapshot()
     #expect(!snapshot.apps.isEmpty)
     #expect(snapshot.apps == snapshot.apps.sorted { $0.bytes > $1.bytes })
+    let thisProcess = try #require(snapshot.apps.flatMap(\.processes).first { $0.pid == getpid() })
+    let startedAt = try #require(thisProcess.startedAt)
+    #expect(startedAt < .now && startedAt > .now - 3600)
 }

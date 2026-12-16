@@ -5,21 +5,40 @@ struct RunningProcess: Equatable {
     let parent: pid_t
     let path: String
     let bytes: UInt64
+    var startedAt: Date?
 }
 
 struct ProcessTable {
     let processes: [pid_t: RunningProcess]
     /// Returns the pid of the app macOS holds responsible for a process, or a value below 1 if unknown.
     let responsiblePid: (pid_t) -> pid_t
+    var arguments: (pid_t) -> [String] = { _ in [] }
 
     func usageByApp() -> [AppUsage] {
-        var bytesByApp: [String: UInt64] = [:]
+        var processesByApp: [String: [ProcessUsage]] = [:]
         for (pid, process) in processes {
-            let owner = processes[owningPid(of: pid)] ?? process
-            bytesByApp[Self.appName(forPath: owner.path), default: 0] += process.bytes
+            let ownerPid = owningPid(of: pid)
+            let owner = processes[ownerPid] ?? process
+            let part = pid == ownerPid
+                ? ProcessPart.appItself
+                : ProcessPart.name(forPath: process.path, arguments: arguments(pid))
+            processesByApp[Self.appName(forPath: owner.path), default: []].append(ProcessUsage(
+                pid: pid,
+                parent: process.parent,
+                startedAt: process.startedAt,
+                path: process.path,
+                part: part,
+                bytes: process.bytes
+            ))
         }
-        return bytesByApp
-            .map { AppUsage(name: $0.key, bytes: $0.value) }
+        return processesByApp
+            .map { name, processes in
+                AppUsage(
+                    name: name,
+                    bytes: processes.reduce(0) { $0 + $1.bytes },
+                    processes: processes.sorted { ($1.bytes, $0.pid) < ($0.bytes, $1.pid) }
+                )
+            }
             .sorted { ($1.bytes, $0.name) < ($0.bytes, $1.name) }
     }
 

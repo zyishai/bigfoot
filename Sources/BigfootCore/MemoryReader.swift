@@ -11,7 +11,11 @@ public enum MemoryReader {
 
     /// Measures every running app. Sizes include compressed memory.
     public static func snapshot() throws -> MemorySnapshot {
-        let table = ProcessTable(processes: try readProcesses(), responsiblePid: try responsiblePidLookup())
+        let table = ProcessTable(
+            processes: try readProcesses(),
+            responsiblePid: try responsiblePidLookup(),
+            arguments: ProcessArguments.read
+        )
         return MemorySnapshot(
             apps: table.usageByApp(),
             totalBytes: ProcessInfo.processInfo.physicalMemory,
@@ -21,13 +25,15 @@ public enum MemoryReader {
 
     /// `top` can read system processes but rounds large sizes, so exact figures are used where macOS allows it.
     private static func readProcesses() throws -> [pid_t: RunningProcess] {
+        let startTimes = startTimes()
         var processes: [pid_t: RunningProcess] = [:]
         for row in TopOutput.parse(try runTop()) {
             guard let path = executablePath(of: row.pid) else { continue }
             processes[row.pid] = RunningProcess(
                 parent: row.parent,
                 path: path,
-                bytes: exactFootprint(of: row.pid) ?? row.bytes
+                bytes: exactFootprint(of: row.pid) ?? row.bytes,
+                startedAt: startTimes[row.pid]
             )
         }
         return processes
@@ -44,6 +50,19 @@ public enum MemoryReader {
         top.waitUntilExit()
         guard top.terminationStatus == 0 else { throw MemoryReaderError.topFailed }
         return String(decoding: data, as: UTF8.self)
+    }
+
+    private static func startTimes() -> [pid_t: Date] {
+        var query = [CTL_KERN, KERN_PROC, KERN_PROC_ALL]
+        let entrySize = MemoryLayout<kinfo_proc>.stride
+        var size = 0
+        guard sysctl(&query, UInt32(query.count), nil, &size, nil, 0) == 0 else { return [:] }
+        var entries = [kinfo_proc](repeating: kinfo_proc(), count: size / entrySize)
+        guard sysctl(&query, UInt32(query.count), &entries, &size, nil, 0) == 0 else { return [:] }
+        return entries.prefix(size / entrySize).reduce(into: [:]) { times, entry in
+            let start = entry.kp_proc.p_un.__p_starttime
+            times[entry.kp_proc.p_pid] = Date(timeIntervalSince1970: Double(start.tv_sec) + Double(start.tv_usec) / 1e6)
+        }
     }
 
     private static func executablePath(of pid: pid_t) -> String? {
