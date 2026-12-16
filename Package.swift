@@ -6,6 +6,7 @@ let package = Package(
     platforms: [.macOS(.v14)],
     targets: [
         .target(name: "BigfootCore"),
+        .executableTarget(name: "Bigfoot", dependencies: ["BigfootCore"]),
         .testTarget(name: "BigfootCoreTests", dependencies: ["BigfootCore"]),
     ]
 )
