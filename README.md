@@ -21,7 +21,7 @@ Find out which app is eating your Mac's memory, and get notified when one takes 
 - **A record of what happened.** When an app goes over your limit or your Mac runs low on memory, Bigfoot saves the details so you can look into it later. Click **Save Snapshot** to save them yourself at any time.
 - **Private.** Bigfoot never connects to the internet. Nothing leaves your Mac.
 
-Memory is checked every 10 minutes, and each time you open the panel.
+Memory is checked every 10 minutes, when your Mac runs low on memory, and each time you open the panel.
 
 ## Install
 
