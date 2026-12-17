@@ -29,9 +29,17 @@ Memory is checked every 10 minutes, when your Mac runs low on memory, and each t
 2. Drag **Bigfoot** to your Applications folder and open it.
 3. Allow notifications when your Mac asks.
 
+Or install it with [Homebrew](https://brew.sh):
+
+```bash
+brew install --cask zyishai/tap/bigfoot
+```
+
+To get new versions later, run `brew upgrade --cask bigfoot`.
+
 Turn on **Open at login** in the panel if you want it to start with your Mac.
 
-To remove it, turn off **Open at login**, click **Quit**, and move the app to the Trash.
+To remove it, turn off **Open at login**, click **Quit**, and move the app to the Trash. If you used Homebrew, run `brew uninstall --cask bigfoot` instead of moving it to the Trash.
 
 ### Build it yourself
 
