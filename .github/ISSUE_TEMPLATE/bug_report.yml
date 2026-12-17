@@ -1,0 +1,41 @@
+name: Bug report
+description: Something isn't working the way you expected.
+labels: [bug]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What went wrong?
+      description: Describe what you did, what happened, and what you expected instead.
+    validations:
+      required: true
+  - type: input
+    id: bigfoot-version
+    attributes:
+      label: Bigfoot version
+      description: In your Applications folder, right-click Bigfoot and choose Get Info.
+      placeholder: "1.1"
+    validations:
+      required: true
+  - type: input
+    id: macos-version
+    attributes:
+      label: macOS version
+      description: Open the Apple menu and choose About This Mac.
+      placeholder: "26.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: mac
+    attributes:
+      label: Type of Mac
+      options:
+        - Apple silicon
+        - Intel
+    validations:
+      required: true
+  - type: textarea
+    id: attachments
+    attributes:
+      label: Screenshots or snapshots
+      description: Both can show which apps you use and which sites you visit, so check them before you share.
