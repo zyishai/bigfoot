@@ -4,7 +4,11 @@
 
 Find out which app is eating your Mac's memory, and get notified when one takes too much.
 
+**[Download for Mac](https://github.com/zyishai/bigfoot/releases/latest/download/Bigfoot.zip)** · Free and open source · macOS 14 or later
+
 <img src="docs/panel.png" width="350" alt="Bigfoot panel. Safari is marked as over the 25% limit and opened to show which sites use the most memory. Xcode, Photos, Terminal and Mail follow.">
+
+> Caught a memory hog? [Share what you found](https://github.com/zyishai/bigfoot/discussions/2), and leave a ⭐ to help more people spot Bigfoot.
 
 ## Features
 
@@ -58,7 +62,7 @@ Run the tests with `swift test`.
 - **Future macOS updates.** Matching browser tabs to their browser uses a macOS function that Apple doesn't document. If an update removes it, the footprint in the menu bar fades until Bigfoot is updated.
 - **Site names.** Available for Safari only. They use a Safari feature that Apple doesn't document, so a future Safari update could stop them from showing.
 
-Found a problem or have a suggestion? Please [open an issue](https://github.com/zyishai/bigfoot/issues).
+Found a problem or have a suggestion? Please [open an issue](https://github.com/zyishai/bigfoot/issues/new/choose). For questions and everything else, [start a discussion](https://github.com/zyishai/bigfoot/discussions).
 
 ## License
 
