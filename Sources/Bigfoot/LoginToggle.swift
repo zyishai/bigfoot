@@ -5,7 +5,7 @@ struct LoginToggle: View {
     @State private var opensAtLogin = Self.isEnabled
 
     var body: some View {
-        Toggle("Open at login", isOn: Binding(get: { opensAtLogin }, set: update))
+        Toggle("Open at login", isOn: Binding(get: { opensAtLogin }, set: { update($0) }))
             .toggleStyle(.checkbox)
             .onPanelOpen { opensAtLogin = Self.isEnabled }
     }
