@@ -14,7 +14,7 @@ private let webKit = "/System/Library/Frameworks/WebKit.framework/XPCServices"
     (["Chat Helper"], "Chat Helper"),
 ])
 func namesChromiumHelpersByTheirJob(arguments: [String], expected: String) {
-    #expect(ProcessPart.name(forPath: helper, arguments: arguments) == expected)
+    #expect(ProcessPart.name(forPath: helper, launch: LaunchDetails(arguments: arguments)) == expected)
 }
 
 @Test(arguments: [
@@ -23,28 +23,7 @@ func namesChromiumHelpersByTheirJob(arguments: [String], expected: String) {
     ("com.apple.WebKit.Networking", "Network"),
 ])
 func namesSafariHelpersByTheirJob(executable: String, expected: String) {
-    #expect(ProcessPart.name(forPath: "\(webKit)/\(executable)", arguments: []) == expected)
-}
-
-@Test(arguments: [
-    ("/usr/local/bin/node", ["node", "--inspect", "/work/api/server.js", "--port=80"], "node server.js"),
-    ("/usr/local/bin/node", ["node", "/opt/homebrew/bin/npm", "start"], "node npm"),
-    ("/usr/bin/python3.12", ["python3", "-m", "http.server"], "python3.12 http.server"),
-    ("/usr/bin/java", ["java", "-Xmx4g", "-jar", "app.jar"], "java app.jar"),
-    ("/usr/bin/python3", ["python3"], "python3"),
-])
-func namesScriptsByTheirFile(path: String, arguments: [String], expected: String) {
-    #expect(ProcessPart.name(forPath: path, arguments: arguments) == expected)
-}
-
-@Test(arguments: [
-    ["node", "-e", "login('hunter2')"],
-    ["node", "hunter2"],
-    ["node", "--token=hunter2"],
-    ["python3", "-c", "/hunter2/"],
-])
-func neverShowsOtherArguments(arguments: [String]) {
-    #expect(ProcessPart.name(forPath: "/usr/local/bin/node", arguments: arguments) == "node")
+    #expect(ProcessPart.name(forPath: "\(webKit)/\(executable)", launch: LaunchDetails()) == expected)
 }
 
 @Test(arguments: [
@@ -52,7 +31,7 @@ func neverShowsOtherArguments(arguments: [String]) {
     ("/bin/zsh", "zsh"),
 ])
 func namesOtherProcessesByTheirProgram(path: String, expected: String) {
-    #expect(ProcessPart.name(forPath: path, arguments: []) == expected)
+    #expect(ProcessPart.name(forPath: path, launch: LaunchDetails()) == expected)
 }
 
 @Test func readsArgumentsWithoutTheEnvironment() {

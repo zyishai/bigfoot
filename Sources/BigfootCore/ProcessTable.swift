@@ -12,7 +12,7 @@ struct ProcessTable {
     let processes: [pid_t: RunningProcess]
     /// Returns the pid of the app macOS holds responsible for a process, or a value below 1 if unknown.
     let responsiblePid: (pid_t) -> pid_t
-    var arguments: (pid_t) -> [String] = { _ in [] }
+    var launchDetails: (pid_t) -> LaunchDetails = { _ in LaunchDetails() }
     var sites: [pid_t: String] = [:]
 
     func usageByApp() -> [AppUsage] {
@@ -22,7 +22,7 @@ struct ProcessTable {
             let owner = processes[ownerPid] ?? process
             let part = pid == ownerPid
                 ? ProcessPart.appItself
-                : ProcessPart.name(forPath: process.path, arguments: arguments(pid))
+                : ProcessPart.name(forPath: process.path, launch: launchDetails(pid))
             processesByApp[Self.appName(forPath: owner.path), default: []].append(ProcessUsage(
                 pid: pid,
                 parent: process.parent,
