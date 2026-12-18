@@ -1,0 +1,36 @@
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  homebrew:
+    name: Update Homebrew
+    if: ${{ !github.event.release.prerelease }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: zyishai/homebrew-tap
+          ssh-key: ${{ secrets.HOMEBREW_TAP_KEY }}
+      - name: Point Homebrew at the new version
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version="${TAG#v}"
+          checksum=$(gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern Bigfoot.zip --output - | shasum -a 256 | cut -d ' ' -f 1)
+          sed -i.bak -E \
+            -e "s/^  version \".*\"/  version \"$version\"/" \
+            -e "s/^  sha256 \".*\"/  sha256 \"$checksum\"/" \
+            Casks/bigfoot.rb
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git diff --quiet || git commit --all --message "Update Bigfoot to $version"
+          git push
