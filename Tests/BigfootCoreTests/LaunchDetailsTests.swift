@@ -6,7 +6,7 @@ import Testing
 final class LaunchDetailsTests {
     private static let files = [
         "server.js", "hook.js", "app.py", "app.pl", "app.rb", "index.php", "deploy.sh", "app.jar",
-        "main.c", "main.o", "notes.txt", "secrets.env",
+        "main.c", "main.o", "notes.txt", "secrets.env", "photos.zip",
     ]
     private static let executables = ["tool", "server.lua", "holiday.mov", "plugin.dylib"]
 
@@ -81,6 +81,7 @@ final class LaunchDetailsTests {
 
     @Test(arguments: [
         ["vim", "notes.txt"],
+        ["unzip", "photos.zip"],
         ["source", "secrets.env"],
         ["ffmpeg", "holiday.mov"],
         ["clang", "main.c"],
