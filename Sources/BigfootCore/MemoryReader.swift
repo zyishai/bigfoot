@@ -16,7 +16,7 @@ public enum MemoryReader {
         let table = ProcessTable(
             processes: try readProcesses(),
             responsiblePid: try responsiblePidLookup(),
-            arguments: ProcessArguments.read,
+            launchDetails: LaunchDetails.read,
             sites: includingSites ? SafariTabs.sitesByProcess() : [:]
         )
         return MemorySnapshot(apps: table.usageByApp(), system: .current(), checkedAt: .now)
