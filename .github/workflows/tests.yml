@@ -1,0 +1,41 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  mac:
+    name: ${{ matrix.runner }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-26, macos-26-intel, xcode-27]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run the tests
+        run: swift test
+      - name: Build the app for both chips
+        run: ./build.sh --arch arm64 --arch x86_64
+
+  # The one check that main requires, so the list of Macs can change without changing the repo's rules.
+  passed:
+    name: Tests passed
+    if: always()
+    needs: mac
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check every Mac
+        run: test "${{ needs.mac.result }}" = success
