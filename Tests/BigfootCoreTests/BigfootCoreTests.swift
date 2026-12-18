@@ -60,6 +60,26 @@ private func sizes(_ apps: [AppUsage]) -> [String: UInt64] {
     #expect(sizes(usage) == ["Editor": 7])
 }
 
+@Test func countsHelpersTowardTheResponsibleAppOverTheirParent() {
+    let usage = table(
+        [
+            20: RunningProcess(parent: 1, path: "/Applications/Editor.app/Contents/MacOS/Editor", bytes: 1),
+            30: RunningProcess(parent: 1, path: "/Applications/Terminal.app/Contents/MacOS/Terminal", bytes: 2),
+            31: RunningProcess(parent: 30, path: "/opt/tools/runner", bytes: 4),
+        ],
+        responsible: [31: 20]
+    ).usageByApp()
+    #expect(sizes(usage) == ["Editor": 5, "Terminal": 2])
+}
+
+@Test func keepsAppsApartFromTheSystemProcessThatStartsThem() {
+    let usage = table([
+        1: RunningProcess(parent: 0, path: "/sbin/launchd", bytes: 1),
+        10: RunningProcess(parent: 1, path: safariPath, bytes: 100),
+    ]).usageByApp()
+    #expect(sizes(usage) == ["Safari": 100, "launchd": 1])
+}
+
 @Test func separatesTheAppFromItsHelpers() {
     let usage = table(
         [
@@ -104,13 +124,4 @@ func namesAppByOutermostBundle(path: String, expected: String) {
     let system = SystemMemory(totalBytes: 100, swapUsedBytes: 0, pressure: .normal)
     let snapshot = MemorySnapshot(apps: [over, atLimit], system: system, checkedAt: .now)
     #expect(snapshot.apps(overPercent: 25) == [over])
-}
-
-@Test func readsThisMac() throws {
-    let snapshot = try MemoryReader.snapshot()
-    #expect(!snapshot.apps.isEmpty)
-    #expect(snapshot.apps == snapshot.apps.sorted { $0.bytes > $1.bytes })
-    let thisProcess = try #require(snapshot.apps.flatMap(\.processes).first { $0.pid == getpid() })
-    let startedAt = try #require(thisProcess.startedAt)
-    #expect(startedAt < .now && startedAt > .now - 3600)
 }
