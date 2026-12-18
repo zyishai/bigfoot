@@ -1,5 +1,5 @@
 import BigfootCore
-import UserNotifications
+@preconcurrency import UserNotifications
 
 @MainActor
 final class Notifier: NSObject, UNUserNotificationCenterDelegate {
