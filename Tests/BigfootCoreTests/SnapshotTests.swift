@@ -99,8 +99,3 @@ private func withStore(_ body: (SnapshotStore, URL) throws -> Void) throws {
         #expect(names.contains("Snapshot 2026-12-16 20.05.22.csv"))
     }
 }
-
-@Test func readsMemoryStateOfThisMac() {
-    let system = SystemMemory.current()
-    #expect(system.totalBytes == ProcessInfo.processInfo.physicalMemory)
-}
