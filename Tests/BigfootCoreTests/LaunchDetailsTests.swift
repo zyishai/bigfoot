@@ -6,9 +6,9 @@ import Testing
 final class LaunchDetailsTests {
     private static let files = [
         "server.js", "hook.js", "app.py", "app.pl", "app.rb", "index.php", "deploy.sh", "app.jar",
-        "main.c", "notes.txt", "secrets.env",
+        "main.c", "main.o", "notes.txt", "secrets.env",
     ]
-    private static let executables = ["tool", "server.lua", "holiday.mov"]
+    private static let executables = ["tool", "server.lua", "holiday.mov", "plugin.dylib"]
 
     private let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
 
@@ -79,7 +79,14 @@ final class LaunchDetailsTests {
         #expect(name(arguments, in: path(of: "")) == arguments[0])
     }
 
-    @Test(arguments: [["vim", "notes.txt"], ["source", "secrets.env"], ["ffmpeg", "holiday.mov"], ["clang", "main.c"]])
+    @Test(arguments: [
+        ["vim", "notes.txt"],
+        ["source", "secrets.env"],
+        ["ffmpeg", "holiday.mov"],
+        ["clang", "main.c"],
+        ["ld", "main.o"],
+        ["swift-frontend", "-load-plugin", "plugin.dylib"],
+    ])
     func neverShowsFilesThatAreNotScripts(arguments: [String]) {
         #expect(name(arguments, in: path(of: "")) == arguments[0])
     }

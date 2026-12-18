@@ -34,9 +34,14 @@ struct LaunchDetails {
         var info = stat()
         guard stat(path, &info) == 0, info.st_mode & S_IFMT == S_IFREG else { return false }
         let fileExtension = URL(filePath: path).pathExtension
-        if [.script, .executable].contains(where: { Self.isKnown(fileExtension, as: $0) }) { return true }
+        if Self.isKnown(fileExtension, as: .script) || Self.isRunnableArchive(fileExtension) { return true }
         let isExecutable = info.st_mode & (S_IXUSR | S_IXGRP | S_IXOTH) != 0
         return isExecutable && !Self.isKnown(fileExtension, as: .data)
+    }
+
+    /// Tells a program in a single file, such as "app.jar", from libraries, which macOS also counts as executable.
+    private static func isRunnableArchive(_ fileExtension: String) -> Bool {
+        isKnown(fileExtension, as: .executable) && isKnown(fileExtension, as: .archive)
     }
 
     /// Some extensions have several types. For example, "ts" is both a video and a script.
