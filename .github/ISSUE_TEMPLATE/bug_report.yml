@@ -14,7 +14,7 @@ body:
     attributes:
       label: Bigfoot version
       description: In your Applications folder, right-click Bigfoot and choose Get Info.
-      placeholder: "1.1"
+      placeholder: "1.2"
     validations:
       required: true
   - type: input
