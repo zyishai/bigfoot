@@ -12,16 +12,14 @@ Find out which app is eating your Mac's memory, and get notified when one takes 
 
 ## Features
 
-- **The whole app, not just part of it.** Browser tabs, background processes and compressed memory all count toward the app they belong to.
+- **The whole app.** Browser tabs, background processes and compressed memory all count toward the app they belong to.
 - **What's inside each app.** Open an app in the list to see where its memory goes, such as web pages, extensions, graphics or the scripts it runs.
-- **Which site is to blame.** Turn on **Show Safari site names** to see how much memory each site uses, in the panel and in saved snapshots.
-- **Your limit.** Choose any level from 5% to 90% of your Mac's memory.
-- **Alerts that don't nag.** You get one alert when an app goes over your limit. You get another only if it drops back under and goes over again, and never within an hour of the last one.
-- **A quick look any time.** Click the menu bar icon to see the top apps right now. Show 3 to 10 of them.
-- **A record of what happened.** When an app goes over your limit or your Mac runs low on memory, Bigfoot saves the details so you can look into it later. Click **Save Snapshot** to save them yourself at any time.
+- **Which site is to blame.** Turn on **Show Safari site names** to see how much memory each site uses.
+- **Your limit.** Choose how much of your Mac's memory an app can use before you're notified.
+- **Alerts that don't nag.** You get one alert when an app goes over your limit, and no reminders while it stays there.
+- **A quick look any time.** Click the menu bar icon to see the top apps right now.
+- **A record of what happened.** When an app goes over your limit or your Mac runs low on memory, Bigfoot saves a snapshot so you can look into it later. Click **Save Snapshot** to save one yourself at any time.
 - **Private.** Bigfoot never connects to the internet. Nothing leaves your Mac.
-
-Memory is checked every 10 minutes, when your Mac runs low on memory, and each time you open the panel.
 
 ## Install
 
@@ -52,23 +50,19 @@ cd bigfoot
 open build
 ```
 
+Run the tests with `swift test`.
+
 ## How it works
 
-- **Measuring memory.** Sizes are each process's memory footprint, which includes compressed memory. macOS only lets an app read exact sizes for your own processes, so system processes come from `top`.
-- **Finding the right app.** macOS starts Safari's tabs itself, so they don't look like part of Safari. Bigfoot asks macOS which app is responsible for each process, then falls back to the process that started it.
-- **Limiting alerts.** Each app is tracked separately, so an alert about one app never holds back an alert about another.
-- **Keeping records.** Each record is a CSV file that opens in Numbers and lists every process with its size, start time and process ID, so you can follow one process across several files. Only script names are included, because other command details can contain passwords.
-- **Naming sites.** This is off until you turn it on, and macOS then asks for your permission to let Bigfoot read Safari's tabs. Bigfoot keeps only the site's name, such as `youtube.com`, never the full address. Names can include sites open in private windows, so check a snapshot before you share it.
-
-Records are saved in `~/Library/Application Support/Bigfoot/Snapshots` with every check while the problem lasts. Bigfoot keeps the newest 200, about 30 MB, and never removes snapshots you save yourself.
-
-Run the tests with `swift test`.
+- **When it checks.** Every 10 minutes, when your Mac runs low on memory, and each time you open the panel.
+- **What it saves.** Snapshots are spreadsheets you can open in Numbers. Find them in `~/Library/Application Support/Bigfoot/Snapshots`. Bigfoot keeps its newest 200, and never removes the ones you save yourself.
+- **Before you share a snapshot.** It lists the apps, scripts and project folders in use on your Mac. If you turned on Safari site names, it also lists the sites you had open, including in private windows. It never includes full web addresses or the commands you typed.
 
 ## Compatibility
 
-- **Mac and macOS versions.** Bigfoot is built for macOS 14 and later, on Apple silicon and Intel Macs. It's tested on macOS 26 with Apple silicon.
-- **Future macOS updates.** Matching browser tabs to their browser uses a macOS function that Apple doesn't document. If an update removes it, the footprint in the menu bar fades until Bigfoot is updated.
-- **Site names.** Available for Safari only. They use a Safari feature that Apple doesn't document, so a future Safari update could stop them from showing.
+Bigfoot runs on macOS 14 or later, on Apple silicon and Intel Macs. It's tested on macOS 15, 26 and 27.
+
+If the footprint in the menu bar fades after a macOS update, check for a new version of Bigfoot.
 
 Found a problem or have a suggestion? Please [open an issue](https://github.com/zyishai/bigfoot/issues/new/choose). For questions and everything else, [start a discussion](https://github.com/zyishai/bigfoot/discussions).
 
